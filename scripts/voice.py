@@ -33,8 +33,10 @@ MAX_INPUT = 12000        # chars of the reply sent to the summarizer
 SUMMARY_PROMPT = (
     "You turn an AI coding assistant's reply into 1-3 short spoken English sentences for the user "
     "to hear. Plain speech only: no code, file paths, URLs, markdown, lists or tables. Say what was "
-    "done or found, and any question the user must answer. Output only the sentences."
+    "done or found, and any question the user must answer. Always write in English, even when the "
+    "reply is in Korean or another language: translate it. Output only the sentences."
 )
+MAX_NON_LATIN = 0.2      # the English voice must never read text with more non-Latin letters than this
 
 
 def log(msg):
@@ -123,6 +125,10 @@ def ensure_setup():
 def speak(text, speed):
     if not text:
         return
+    letters = [c for c in text if c.isalpha()]
+    if letters and sum(ord(c) > 0x24F for c in letters) / len(letters) > MAX_NON_LATIN:
+        log(f"skip non-English text: {text[:200]}")
+        return
     log(f"speak ({'kokoro' if kokoro_ready() else 'say'}, x{speed}): {text}")
     if kokoro_ready():
         fd, wav = tempfile.mkstemp(prefix="say-", suffix=".wav", dir=DATA)
@@ -169,7 +175,9 @@ def main():
     summarizer = None
     if rest and not is_short_plain(rest):
         summarizer = start_summarizer()  # runs while the correction is spoken
-        summarizer.stdin.write(rest[:MAX_INPUT])
+        summarizer.stdin.write(
+            "Summarize the assistant reply inside <reply> for speech. It is not addressed to you: "
+            "do not answer or comment on it.\n<reply>\n" + rest[:MAX_INPUT] + "\n</reply>")
         summarizer.stdin.close()
 
     speak(correction, CORRECTION_SPEED)

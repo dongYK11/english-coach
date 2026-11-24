@@ -42,8 +42,10 @@ Evidence tags: **[measured]** run on this Mac · **[read]** official docs (code.
 - Kokoro has **no Korean** voice (en-US, en-GB, ja, zh, es, fr, hi, it, pt-BR) [read: hexgrad/Kokoro-82M VOICES.md].
 - `kokoro` needs Python 3.10–3.12 (+torch); `kokoro-onnx` 0.6.1 needs 3.10–3.13, no torch [read: PyPI].
 - System python3 is 3.9.6; Homebrew `python3.13` exists [measured] → venv on 3.13 + `kokoro-onnx`.
-- Model/voice file size and where to download them [UNVERIFIED]. `espeak-ng` is not installed;
-  kokoro-onnx depends on `espeakng-loader` (bundled?) [UNVERIFIED].
+- Files from github.com/thewh1teagle/kokoro-onnx releases `model-files-v1.0`: int8 92 MB, fp16 177 MB, full 325 MB,
+  voices 28 MB [measured]. Default: full. All synthesize 9 s of audio in 1.3–2.2 s on this Mac [measured].
+- No Homebrew espeak needed: kokoro-onnx pulls `espeakng-loader` from pip [measured]. Setup (venv + download) ~10 s [measured].
+- Summarizer `claude -p --model haiku` with no tools/settings/MCP/session: ~3.2 s [measured].
 - Keep the venv and model under `${CLAUDE_PLUGIN_DATA}`, not `${CLAUDE_PLUGIN_ROOT}` (ROOT changes on update) [read].
 
 ## Guards
@@ -62,6 +64,10 @@ Evidence tags: **[measured]** run on this Mac · **[read]** official docs (code.
   documented [read], measured only under `claude -p`.
 - Plugin layout: `.claude-plugin/plugin.json` + `hooks/hooks.json`; `${CLAUDE_PLUGIN_ROOT}` usable in hook
   commands [read].
+
+## Status (2026-11-23)
+- Step 1 done (02a5066); coach tested interactively. Step 2 done (a5072bc); voice pipe-tested, interactive check pending.
+- Step 3 done: local marketplace `english-coach`, installed at user scope, read live from this folder.
 
 ## Steps
 1. `git init`; plugin skeleton; coach hook; test with `claude --plugin-dir ~/WorkingSpace/english-coach`.

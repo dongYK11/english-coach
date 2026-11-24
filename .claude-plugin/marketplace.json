@@ -1,0 +1,11 @@
+{
+  "name": "english-coach",
+  "owner": { "name": "dongYK11" },
+  "plugins": [
+    {
+      "name": "english-coach",
+      "source": "./",
+      "description": "English coach on each prompt, and a spoken English summary of each reply."
+    }
+  ]
+}

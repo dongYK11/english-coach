@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Pipe-tests for scripts/coach.py. Run: bash tests/test_coach.sh
+set -u
+HOOK="$(cd "$(dirname "$0")/.." && pwd)/scripts/coach.py"
+pass=0; fail=0
+run() { # run <expect: fire|skip> <name> <prompt> [env...]
+  local expect=$1 name=$2 prompt=$3; shift 3
+  local out rc
+  out=$(jq -n --arg p "$prompt" '{prompt:$p, hook_event_name:"UserPromptSubmit"}' \
+        | env -u ENGLISH_COACH_WORKER CLAUDE_CODE_ENTRYPOINT=cli HOME="$TMPHOME" "$@" /usr/bin/python3 "$HOOK")
+  rc=$?
+  local got=skip
+  [ -n "$out" ] && got=fire
+  if [ "$rc" -eq 0 ] && [ "$got" = "$expect" ] && { [ "$got" = skip ] || echo "$out" | jq -e '.hookSpecificOutput.additionalContext' >/dev/null; }; then
+    pass=$((pass+1)); echo "ok   $name"
+  else
+    fail=$((fail+1)); echo "FAIL $name (expected $expect, got $got, rc=$rc)"; echo "$out"
+  fi
+}
+TMPHOME=$(mktemp -d); mkdir -p "$TMPHOME/.claude"
+run fire "plain English"        "Read PLAN.md and start the step 1 please"
+run skip "slash command"        "/plugin install foo bar baz"
+run skip "bang command"         "! git status and more words"
+run skip "Korean"               "플랜 파일을 읽고 1단계를 시작해줘 please"
+run skip "too short"            "yes do"
+run skip "code only"            $'```\nfoo bar baz qux\n```'
+run skip "path + url only"      "/Users/x/a.md https://example.com/a"
+run fire "prose around code"    $'Why this code is not work?\n```\nfoo()\n```'
+run skip "worker guard"         "Read PLAN.md and start step 1" ENGLISH_COACH_WORKER=1
+run skip "headless guard"       "Read PLAN.md and start step 1" CLAUDE_CODE_ENTRYPOINT=sdk-cli
+touch "$TMPHOME/.claude/coach-off"
+run skip "mute file"            "Read PLAN.md and start step 1"
+rm -rf "$TMPHOME"
+# Garbage stdin must still exit 0 silently.
+out=$(echo "not json" | CLAUDE_CODE_ENTRYPOINT=cli /usr/bin/python3 "$HOOK"); rc=$?
+if [ $rc -eq 0 ] && [ -z "$out" ]; then pass=$((pass+1)); echo "ok   bad stdin"; else fail=$((fail+1)); echo "FAIL bad stdin"; fi
+echo "$pass passed, $fail failed"; [ "$fail" -eq 0 ]

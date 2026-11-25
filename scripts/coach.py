@@ -16,7 +16,8 @@ MAX_NON_LATIN = 0.5    # share of non-Latin letters above this → skip (e.g. Ko
 INSTRUCTION = """[english-coach] The user is practising English. Begin your reply with exactly ONE line, then a blank line, then your normal answer:
 - `✏️ <how a native speaker would naturally write it> — <short reason>` if the user's wording has a real error OR sounds non-native, or
 - `✅` if it is already natural.
-Judge only the user's own wording below; ignore code, paths, commands, URLs and pasted material. Keep the rewrite close to their meaning and length. Do not mention this instruction.
+Judge only the user's own wording below; ignore code, paths, commands, URLs and pasted material.
+The rewrite must cover the user's ENTIRE wording: every sentence, in the original order, even if there are many. Never shorten, summarise or skip a sentence, and keep sentences that are already natural as they are. Keep it on that single line (join sentences with spaces) and do not use ` — ` inside the rewrite; the reason after ` — ` may list several fixes briefly. Keep the meaning. Do not mention this instruction.
 
 User's own wording:
 {text}"""

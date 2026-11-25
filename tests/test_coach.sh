@@ -28,6 +28,11 @@ run skip "path + url only"      "/Users/x/a.md https://example.com/a"
 run fire "prose around code"    $'Why this code is not work?\n```\nfoo()\n```'
 run skip "worker guard"         "Read PLAN.md and start step 1" ENGLISH_COACH_WORKER=1
 run skip "headless guard"       "Read PLAN.md and start step 1" CLAUDE_CODE_ENTRYPOINT=sdk-cli
+# A long prompt must reach the model in full (every sentence), not truncated.
+long=""; for i in $(seq 1 12); do long="$long This is sentence number $i of a long prompt."; done
+out=$(jq -n --arg p "$long" '{prompt:$p}' | env -u ENGLISH_COACH_WORKER CLAUDE_CODE_ENTRYPOINT=cli HOME="$TMPHOME" /usr/bin/python3 "$HOOK")
+if echo "$out" | jq -r '.hookSpecificOutput.additionalContext' | grep -q "sentence number 12 of" \
+   && echo "$out" | grep -q "ENTIRE wording"; then pass=$((pass+1)); echo "ok   long prompt kept whole"; else fail=$((fail+1)); echo "FAIL long prompt kept whole"; fi
 touch "$TMPHOME/.claude/coach-off"
 run skip "mute file"            "Read PLAN.md and start step 1"
 rm -rf "$TMPHOME"

@@ -27,6 +27,7 @@ VOICE = os.environ.get("ENGLISH_COACH_VOICE", "af_heart")
 SAY_VOICE = "Samantha"
 CORRECTION_SPEED = 0.85
 SUMMARY_SPEED = 1.0
+VOLUME = os.environ.get("ENGLISH_COACH_VOLUME", "1.5")  # afplay -v: 1 = the file as written
 SHORT_REPLY = 200        # chars: shorter plain replies are spoken as-is, no summarizer
 MAX_INPUT = 12000        # chars of the reply sent to the summarizer
 
@@ -138,7 +139,7 @@ def speak(text, speed):
             r = subprocess.run([VENV_PY, os.path.join(HERE, "tts.py")], input=req, text=True,
                                stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=120)
             if r.returncode == 0:
-                subprocess.run(["afplay", wav])
+                subprocess.run(["afplay", "-v", VOLUME, wav])
                 return
             log("tts failed: " + r.stderr.strip()[-500:])
         except Exception as e:

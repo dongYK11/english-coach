@@ -11,6 +11,9 @@ A small Claude Code plugin for practising English while you work.
   ~350 MB of model files in the plugin data dir); macOS `say` is used until it is ready.
   Log of what was spoken: `voice.log` in the plugin data dir.
 
-Mute: `touch ~/.claude/coach-off` or `touch ~/.claude/voice-off` (delete the file to turn it back on).
+Voice on/off: `/english-coach:voice off`, `/english-coach:voice on`, `/english-coach:voice status`, or just
+`/english-coach:voice` to toggle. Turning it off also stops speech that is playing.
+Under the hood it creates or deletes `~/.claude/voice-off`. To mute the coach: `touch ~/.claude/coach-off`
+(delete the file to turn it back on).
 
 Try it locally: `claude --plugin-dir ~/WorkingSpace/english-coach`. Tests: `bash tests/test_coach.sh`.

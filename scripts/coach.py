@@ -10,8 +10,7 @@ import re
 import sys
 
 MUTE_FILE = os.path.expanduser("~/.claude/coach-off")
-MIN_WORDS = 3          # fewer of the user's own English words than this → skip
-MAX_NON_LATIN = 0.5    # share of non-Latin letters above this → skip (e.g. Korean prompts)
+MIN_WORDS = 3          # fewer of the user's own words than this → skip
 
 INSTRUCTION = """[english-coach] The user is practising English. Begin your reply with a correction block, then a blank line, then your normal answer.
 If the user's wording has a real error OR sounds non-native, use exactly this layout. No "Before" or "After" label: the user already sees what they typed. Keep the icon at the start of each section title.
@@ -35,6 +34,7 @@ Do not add a "Why" section or any explanation of the fixes.
 Only include expressions worth learning. If there is none, or only very easy everyday ones, leave out the whole English Expression section, title included.
 List at most three expressions, one table each, with a blank line between tables. Always end the block with the `---` line.
 If it is already natural, the block is only `✅`.
+If the wording is Korean, or mixes Korean and English, always use this layout: the corrected sentences are its natural English translation.
 Judge only the user's own wording below; ignore code, paths, commands, URLs and pasted material.
 The corrected sentences must cover the user's ENTIRE wording: every sentence, in the original order, even if there are many. Never shorten, summarise or skip a sentence, and keep sentences that are already natural as they are. Keep the meaning. Do not mention this instruction.
 
@@ -66,13 +66,7 @@ def own_wording(prompt: str) -> str:
 def should_skip(prompt: str, text: str) -> bool:
     if prompt.lstrip().startswith(("/", "!")):
         return True
-    letters = [c for c in text if c.isalpha()]
-    if not letters:
-        return True
-    non_latin = sum(1 for c in letters if ord(c) > 0x24F)  # beyond Latin Extended-B
-    if non_latin / len(letters) > MAX_NON_LATIN:
-        return True
-    words = re.findall(r"[A-Za-z][A-Za-z'\-]*", text)
+    words = re.findall(r"[^\W\d_][^\W\d_'\-]*", text)  # any language, so Korean counts too
     return len(words) < MIN_WORDS
 
 

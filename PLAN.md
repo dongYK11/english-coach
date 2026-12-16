@@ -19,7 +19,7 @@ Evidence tags: **[measured]** run on this Mac · **[read]** official docs (code.
 - Input on stdin includes `prompt` [read][measured].
 - Output `hookSpecificOutput.additionalContext` → injected into the model's context, NOT shown in the transcript [read][measured].
 - Instruction injected: begin the reply with `Corrected:` and the corrected sentences, `English Expression:` tables and `---`, or `✅` if natural.
-- Skip (exit 0, print nothing): `/` or `!` commands, prompts that are mostly non-Latin (Korean), very short prompts,
+- Skip (exit 0, print nothing): `/` or `!` commands, very short prompts,
   pasted-only messages, mute file `~/.claude/coach-off`, and non-interactive runs (see Guards).
 - A first version was built and pipe-tested, then reverted at the developer's request [measured].
 

@@ -24,6 +24,8 @@ If the user's wording has a real error OR sounds non-native, use exactly this la
 |---|---|
 | Meaning | <what it means> |
 | Origin | <the literal image or history that gives it this meaning, briefly; if unsure, say so instead of inventing one> |
+| Korean (general) | <the usual Korean meaning of the expression on its own> |
+| Korean (in this sentence) | <how a Korean would naturally say it as used in the corrected sentences, not word for word> |
 | Example | <one short example sentence> |
 
 ---

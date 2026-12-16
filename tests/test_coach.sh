@@ -19,6 +19,7 @@ run() { # run <expect: fire|skip> <name> <prompt> [env...]
 }
 TMPHOME=$(mktemp -d); mkdir -p "$TMPHOME/.claude"
 run fire "plain English"        "Read PLAN.md and start the step 1 please"
+run fire "words after a paste"  $'<pasted_content id="a1">\nfoo\n</pasted_content id="a1">\n\nWhy this is not work?'
 run skip "slash command"        "/plugin install foo bar baz"
 run skip "bang command"         "! git status and more words"
 run fire "Korean"               "플랜 파일을 읽고 1단계를 시작해줘"

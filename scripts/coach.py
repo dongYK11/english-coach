@@ -31,7 +31,7 @@ If the user's wording has a real error OR sounds non-native, use exactly this la
 ---
 First write the corrected sentences exactly as a native speaker would really say them in everyday or work conversation. Only then look for expressions in them worth explaining.
 Every expression must actually appear in the corrected sentences (same words; a verb may be shown in its base form). Never add one that is not there.
-In the corrected sentences, bold every word of each expression you explain, so the reader can spot it at once. Prefer expressions whose words stay together; if one must be split (work ... into), keep the gap very short.
+In the corrected sentences, bold every word of each expression you explain, so the reader can spot it at once. The ** markers must go only at word boundaries, never inside a word or before an apostrophe: write **we'll need to**, not we**'ll need to**. Prefer expressions whose words stay together; if one must be split (work ... into), keep the gap very short.
 Do not add a "Why" section or any explanation of the fixes.
 Only include expressions worth learning. If there is none, or only very easy everyday ones, leave out the whole English Expression section, title included.
 List at most three expressions, one table each, with a blank line between tables. Always end the block with the `---` line.

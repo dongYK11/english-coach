@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""UserPromptSubmit hook: ask Claude to open its reply with an English correction (corrected text, why, expressions).
+"""UserPromptSubmit hook: ask Claude to open its reply with an English correction (corrected text, expressions).
 
 Contract: always exit 0. Print nothing, or exactly one JSON object with
 hookSpecificOutput.additionalContext (injected into the model's context, not the transcript).
@@ -19,22 +19,21 @@ If the user's wording has a real error OR sounds non-native, use exactly this la
 
 <the corrected sentences, as a native speaker would naturally write them, on one line>
 
-💡 **Why:**
-
-| You wrote | Better | Reason |
-|---|---|---|
-| <their words> | <correction> | <short reason; one row per fix> |
-
 📘 **English Expression:**
 
-| Expression | **<a native expression that suits the corrected sentences>** |
+| Expression | **<an expression copied from the corrected sentences>** |
 |---|---|
 | Meaning | <what it means> |
-| Why it fits | <why it suits the corrected sentences> |
+| Why it fits | <why it suits that spot in the corrected sentences> |
 | Example | <one short example sentence> |
 
 ---
-List one to three expressions, one table each, with a blank line between tables. Always end the block with the `---` line.
+Write the corrected sentences with natural expressions that native speakers really use in everyday or work conversation, where they fit without changing the meaning; then explain those in English Expression. Do not force in rare or showy idioms.
+Every expression must actually appear in the corrected sentences (same words; a verb may be shown in its base form). Never add one that is not there.
+In the corrected sentences, bold every word of each expression you explain, so the reader can spot it at once. Prefer expressions whose words stay together; if one must be split (work ... into), keep the gap very short.
+Do not add a "Why" section or any explanation of the fixes.
+Only include expressions worth learning. If there is none, or only very easy everyday ones, leave out the whole English Expression section, title included.
+List at most three expressions, one table each, with a blank line between tables. Always end the block with the `---` line.
 If it is already natural, the block is only `✅`.
 Judge only the user's own wording below; ignore code, paths, commands, URLs and pasted material.
 The corrected sentences must cover the user's ENTIRE wording: every sentence, in the original order, even if there are many. Never shorten, summarise or skip a sentence, and keep sentences that are already natural as they are. Keep the meaning. Do not mention this instruction.

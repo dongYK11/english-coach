@@ -73,7 +73,8 @@ def take_over_audio():
 def reply_only(msg):
     """The reply without the coach's correction block, which is never read aloud.
 
-    The block is: "Corrected:", the corrected sentences, "Why:", tables, "---" (or a lone ✅).
+    The block is: "Corrected:", the corrected sentences, optional expression tables,
+    "---" (or a lone ✅).
     """
     lines = [ln.strip() for ln in msg.strip().splitlines()]
     if not lines:
@@ -81,8 +82,7 @@ def reply_only(msg):
     body = msg.strip().splitlines()
     if lines[0].startswith("✅") and len(lines[0]) <= 3:
         return "\n".join(body[1:]).strip()
-    head = [ln for ln in lines if ln][:3]
-    if len(head) < 3 or not re.match(r"(?:📝\s*)?\**Corrected\**\s*:", head[0]) or not re.match(r"(?:💡\s*)?\**Why\**\s*:", head[2]):
+    if not re.match(r"(?:📝\s*)?\**Corrected\**\s*:", lines[0]):
         return msg.strip()
     end = lines.index("---") if "---" in lines else len(lines)
     return "\n".join(body[end + 1:]).strip()
@@ -97,7 +97,13 @@ def plain(text):
 
 
 def is_short_plain(text):
-    return len(text) <= SHORT_REPLY and "```" not in text and "|" not in text
+    # Non-English text must go through the summarizer, which translates it.
+    return len(text) <= SHORT_REPLY and "```" not in text and "|" not in text and is_english(text)
+
+
+def is_english(text):
+    letters = [c for c in text if c.isalpha()]
+    return not letters or sum(ord(c) > 0x24F for c in letters) / len(letters) <= MAX_NON_LATIN
 
 
 def start_summarizer():
@@ -127,8 +133,7 @@ def ensure_setup():
 def speak(text, speed):
     if not text:
         return
-    letters = [c for c in text if c.isalpha()]
-    if letters and sum(ord(c) > 0x24F for c in letters) / len(letters) > MAX_NON_LATIN:
+    if not is_english(text):
         log(f"skip non-English text: {text[:200]}")
         return
     log(f"speak ({'kokoro' if kokoro_ready() else 'say'}, x{speed}): {text}")

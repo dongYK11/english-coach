@@ -2,8 +2,7 @@
 
 A small Claude Code plugin for practising English while you work.
 
-- **Coach** (`UserPromptSubmit`): Claude opens each reply with your sentences rewritten natively, then a **Why** table and
-  **English Expression** tables (meaning, why it fits, example), or just `✅` if your wording was already natural.
+- **Coach** (`UserPromptSubmit`): Claude opens each reply with your sentences rewritten natively, then **English Expression** tables (meaning, why it fits, example), or just `✅` if your wording was already natural.
   Only your own words are judged (code, paths, URLs and pasted text are ignored).
   Skipped for `/` and `!` commands, mostly non-Latin prompts, very short prompts, and headless `claude -p` runs.
 - **Voice** (`Stop`, async): speaks a 1–3 sentence English summary of the

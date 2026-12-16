@@ -42,11 +42,13 @@ if [ $rc -eq 0 ] && [ -z "$out" ]; then pass=$((pass+1)); echo "ok   bad stdin";
 # The voice must skip the whole correction block and read only the reply.
 if /usr/bin/python3 - "$(dirname "$HOOK")" <<'PY'
 import sys; sys.dont_write_bytecode = True; sys.path.insert(0, sys.argv[1])
-from voice import reply_only
+from voice import reply_only, is_short_plain
+assert is_short_plain("Done.") and not is_short_plain("커밋하고 push했어요.")
 block = "\n".join(["📝 **Corrected:**", "", "I go home.", "", "💡 **Why:**", "", "| a | b |", "|---|---|", "",
                    "📘 **English Expression:**", "", "| Expression | **head home** |", "|---|---|", "", "---"])
 assert reply_only(block + "\n\nDone.\nMore.") == "Done.\nMore."
 assert reply_only(block) == ""
+assert reply_only("📝 **Corrected:**\n\nI go home.\n\n---\n\nDone.") == "Done."
 assert reply_only("✅\n\nDone.") == "Done."
 assert reply_only("Done.") == "Done."
 PY

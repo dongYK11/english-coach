@@ -72,19 +72,22 @@ def take_over_audio():
 
 
 def split_reply(msg):
-    """Return (correction or None, rest of the reply)."""
-    lines = msg.strip().splitlines()
+    """Return (correction or None, rest of the reply).
+
+    The coach block is: "**Corrected:**", the corrected sentences, "**Why:**", its list, "**English Expression:**",
+    its list, "---". Only the corrected sentences are spoken from it.
+    """
+    lines = [ln.strip() for ln in msg.strip().splitlines()]
     if not lines:
         return None, ""
-    first = lines[0].strip()
-    if first.startswith("✏"):
-        body = first.lstrip("✏️ ").strip()
-        sentence = re.split(r"\s+[—–]\s+", body, maxsplit=1)[0]
-        sentence = sentence.strip("`*\"' ")
-        return (sentence or None), "\n".join(lines[1:]).strip()
-    if first.startswith("✅") and len(first) <= 3:
+    if lines[0].startswith("✅") and len(lines[0]) <= 3:
         return None, "\n".join(lines[1:]).strip()
-    return None, msg.strip()
+    head = [ln for ln in lines if ln][:3]
+    if len(head) < 3 or not re.match(r"(?:📝\s*)?\**Corrected\**\s*:", head[0]) or not re.match(r"(?:💡\s*)?\**Why\**\s*:", head[2]):
+        return None, msg.strip()
+    correction = head[1].strip("`*\"' ") or None
+    end = lines.index("---") if "---" in lines else len(lines)
+    return correction, "\n".join(msg.strip().splitlines()[end + 1:]).strip()
 
 
 def plain(text):

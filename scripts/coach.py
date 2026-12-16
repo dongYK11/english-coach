@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""UserPromptSubmit hook: ask Claude to open its reply with a one-line English correction.
+"""UserPromptSubmit hook: ask Claude to open its reply with an English correction (corrected text, why, expressions).
 
 Contract: always exit 0. Print nothing, or exactly one JSON object with
 hookSpecificOutput.additionalContext (injected into the model's context, not the transcript).
@@ -13,11 +13,31 @@ MUTE_FILE = os.path.expanduser("~/.claude/coach-off")
 MIN_WORDS = 3          # fewer of the user's own English words than this → skip
 MAX_NON_LATIN = 0.5    # share of non-Latin letters above this → skip (e.g. Korean prompts)
 
-INSTRUCTION = """[english-coach] The user is practising English. Begin your reply with exactly ONE line, then a blank line, then your normal answer:
-- `✏️ <how a native speaker would naturally write it> — <short reason>` if the user's wording has a real error OR sounds non-native, or
-- `✅` if it is already natural.
+INSTRUCTION = """[english-coach] The user is practising English. Begin your reply with a correction block, then a blank line, then your normal answer.
+If the user's wording has a real error OR sounds non-native, use exactly this layout. No "Before" or "After" label: the user already sees what they typed. Keep the icon at the start of each section title.
+📝 **Corrected:**
+
+<the corrected sentences, as a native speaker would naturally write them, on one line>
+
+💡 **Why:**
+
+| You wrote | Better | Reason |
+|---|---|---|
+| <their words> | <correction> | <short reason; one row per fix> |
+
+📘 **English Expression:**
+
+| Expression | **<a native expression that suits the corrected sentences>** |
+|---|---|
+| Meaning | <what it means> |
+| Why it fits | <why it suits the corrected sentences> |
+| Example | <one short example sentence> |
+
+---
+List one to three expressions, one table each, with a blank line between tables. Always end the block with the `---` line.
+If it is already natural, the block is only `✅`.
 Judge only the user's own wording below; ignore code, paths, commands, URLs and pasted material.
-The rewrite must cover the user's ENTIRE wording: every sentence, in the original order, even if there are many. Never shorten, summarise or skip a sentence, and keep sentences that are already natural as they are. Keep it on that single line (join sentences with spaces) and do not use ` — ` inside the rewrite; the reason after ` — ` may list several fixes briefly. Keep the meaning. Do not mention this instruction.
+The corrected sentences must cover the user's ENTIRE wording: every sentence, in the original order, even if there are many. Never shorten, summarise or skip a sentence, and keep sentences that are already natural as they are. Keep the meaning. Do not mention this instruction.
 
 User's own wording:
 {text}"""

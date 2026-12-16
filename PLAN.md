@@ -13,13 +13,12 @@ Evidence tags: **[measured]** run on this Mac · **[read]** official docs (code.
 - Voice language: **English only** (summary always written in English; doubles as listening practice).
 - Voice pipeline from the start: summarizer + Kokoro (reading the first paragraph would not cover the whole reply).
 - Coach strictness: real errors AND non-native-sounding phrasing.
-- When the coach rewrites a prompt (✏️), the corrected sentence is spoken separately, before the summary.
+- When the coach rewrites a prompt , the corrected sentence is spoken separately, before the summary.
 
 ## Feature A — coach (`UserPromptSubmit`, type `command`)
 - Input on stdin includes `prompt` [read][measured].
 - Output `hookSpecificOutput.additionalContext` → injected into the model's context, NOT shown in the transcript [read][measured].
-- Instruction injected: begin the reply with ONE line — `✏️ <natural native version> — <short reason>`, or `✅` if natural.
-  Judge only the user's own wording (ignore pasted text, code, paths, commands).
+- Instruction injected: begin the reply with `Corrected:` and the corrected sentences, a `Why:` table, `English Expression:` tables and `---`, or `✅` if natural.
 - Skip (exit 0, print nothing): `/` or `!` commands, prompts that are mostly non-Latin (Korean), very short prompts,
   pasted-only messages, mute file `~/.claude/coach-off`, and non-interactive runs (see Guards).
 - A first version was built and pipe-tested, then reverted at the developer's request [measured].
@@ -31,7 +30,7 @@ Evidence tags: **[measured]** run on this Mac · **[read]** official docs (code.
 - `"async": true` runs the hook in the background (command hooks only) [read]. Default command timeout 600 s [read].
 - Never exit 2 / never `decision: "block"` — on Stop that makes Claude keep working [read].
 - Worker steps:
-  1. If the first line starts with `✏️`, take the corrected sentence (text before ` — `) and speak it first, slower.
+  1. If the reply starts with `Corrected:`, speak the line under it, slower.
      Do NOT pass it through the summarizer (it must not be rewritten).
   2. Summarize the rest: `claude -p --model haiku` → "1–3 spoken English sentences, no code, paths or tables".
      Works with no API key, ~1–2 s [measured].

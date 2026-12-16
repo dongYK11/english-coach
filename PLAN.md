@@ -13,7 +13,7 @@ Evidence tags: **[measured]** run on this Mac · **[read]** official docs (code.
 - Voice language: **English only** (summary always written in English; doubles as listening practice).
 - Voice pipeline from the start: summarizer + Kokoro (reading the first paragraph would not cover the whole reply).
 - Coach strictness: real errors AND non-native-sounding phrasing.
-- When the coach rewrites a prompt , the corrected sentence is spoken separately, before the summary.
+- The correction block is shown only, never spoken; the voice reads the reply summary (changed 2026-12-16).
 
 ## Feature A — coach (`UserPromptSubmit`, type `command`)
 - Input on stdin includes `prompt` [read][measured].
@@ -30,8 +30,7 @@ Evidence tags: **[measured]** run on this Mac · **[read]** official docs (code.
 - `"async": true` runs the hook in the background (command hooks only) [read]. Default command timeout 600 s [read].
 - Never exit 2 / never `decision: "block"` — on Stop that makes Claude keep working [read].
 - Worker steps:
-  1. If the reply starts with `Corrected:`, speak the line under it, slower.
-     Do NOT pass it through the summarizer (it must not be rewritten).
+  1. Drop the correction block (up to `---`, or a lone `✅`).
   2. Summarize the rest: `claude -p --model haiku` → "1–3 spoken English sentences, no code, paths or tables".
      Works with no API key, ~1–2 s [measured].
   3. Speak with Kokoro; kill any audio still playing from the previous reply first.

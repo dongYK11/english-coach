@@ -39,16 +39,16 @@ rm -rf "$TMPHOME"
 # Garbage stdin must still exit 0 silently.
 out=$(echo "not json" | CLAUDE_CODE_ENTRYPOINT=cli /usr/bin/python3 "$HOOK"); rc=$?
 if [ $rc -eq 0 ] && [ -z "$out" ]; then pass=$((pass+1)); echo "ok   bad stdin"; else fail=$((fail+1)); echo "FAIL bad stdin"; fi
-# The voice must speak only the corrected sentences, then treat what follows the block as the reply.
+# The voice must skip the whole correction block and read only the reply.
 if /usr/bin/python3 - "$(dirname "$HOOK")" <<'PY'
 import sys; sys.dont_write_bytecode = True; sys.path.insert(0, sys.argv[1])
-from voice import split_reply
-block = "\n".join(["📝 **Corrected:**", "", "I go home.", "", "💡 **Why:**", "", "- agreement", "", "📘 **English Expression:**", "",
-                   "- **head home**", "  - Meaning: go home", "", "---"])
-assert split_reply(block + "\n\nDone.\nMore.") == ("I go home.", "Done.\nMore.")
-assert split_reply(block) == ("I go home.", "")
-assert split_reply("✅\n\nDone.") == (None, "Done.")
-assert split_reply("Done.") == (None, "Done.")
+from voice import reply_only
+block = "\n".join(["📝 **Corrected:**", "", "I go home.", "", "💡 **Why:**", "", "| a | b |", "|---|---|", "",
+                   "📘 **English Expression:**", "", "| Expression | **head home** |", "|---|---|", "", "---"])
+assert reply_only(block + "\n\nDone.\nMore.") == "Done.\nMore."
+assert reply_only(block) == ""
+assert reply_only("✅\n\nDone.") == "Done."
+assert reply_only("Done.") == "Done."
 PY
-then pass=$((pass+1)); echo "ok   voice reads correction only"; else fail=$((fail+1)); echo "FAIL voice reads correction only"; fi
+then pass=$((pass+1)); echo "ok   voice skips the correction"; else fail=$((fail+1)); echo "FAIL voice skips the correction"; fi
 echo "$pass passed, $fail failed"; [ "$fail" -eq 0 ]

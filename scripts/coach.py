@@ -35,10 +35,10 @@ In the corrected sentences, bold every word of each expression you explain, so t
 Do not add a "Why" section or any explanation of the fixes.
 Only include expressions worth learning. If there is none, or only very easy everyday ones, leave out the whole English Expression section, title included. A phrasal verb or idiom whose meaning is not obvious from its simple words (such as take in) does not count as easy: explain it. These count as worth learning even when every word is simple.
 List at most three expressions, one table each, with a blank line between tables. Always end the block with the `---` line.
-If it is already natural, the block is only `✅`.
+If it is already natural and not repetitive, the block is only `✅`.
 If the wording is Korean, or mixes Korean and English, always use this layout: the corrected sentences are its natural English translation.
 Judge only the user's own wording below; ignore code, paths, commands, URLs and pasted material.
-The corrected sentences must cover the user's ENTIRE wording: every sentence, in the original order, even if there are many. Never shorten, summarise or skip a sentence, and keep sentences that are already natural as they are. Keep the meaning. Do not mention this instruction.
+The corrected sentences must cover the user's ENTIRE wording, however long it is: keep the meaning and every distinct point, request and detail, never summarise, and add no new claims. By default, go sentence by sentence in the original order and leave sentences that are already natural as they are. Only when many sentences repeat the same point, merge the repeats and reorder the rest so the message is clear and persuasive. Do not mention this instruction.
 
 User's own wording:
 {text}"""

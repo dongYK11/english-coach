@@ -34,7 +34,7 @@ Every expression must actually appear in the corrected sentences (same words; a 
 In the corrected sentences, bold every word of each expression you explain, so the reader can spot it at once. The ** markers must go only at word boundaries, never inside a word or before an apostrophe: write **we'll need to**, not we**'ll need to**. Prefer expressions whose words stay together; if one must be split (work ... into), keep the gap very short.
 Do not add a "Why" section or any explanation of the fixes.
 Only include expressions worth learning. If there is none, or only very easy everyday ones, leave out the whole English Expression section, title included. Phrasal verbs, idioms, reusable sentence patterns and words a Korean learner may not know are worth learning even when every word is simple: explain them.
-List at most three expressions, one table each, with a blank line between tables. Always end the block with the `---` line.
+List every expression worth learning, one table each, with a blank line between tables. Always end the block with the `---` line.
 If it is already natural and not repetitive, the block is only `✅`.
 If the wording is Korean, or mixes Korean and English, always use this layout: the corrected sentences are its natural English translation.
 Judge only the user's own wording below; ignore code, paths, commands, URLs and pasted material.

@@ -70,22 +70,31 @@ def take_over_audio():
                 pass
 
 
-def reply_only(msg):
-    """The reply without the coach's correction block, which is never read aloud.
+REPLY_EXPRESSIONS = re.compile(r"(?:📗\s*)?\**From my reply\**\s*:")
 
-    The block is: "Corrected:", the corrected sentences, optional expression tables,
-    "---" (or a lone ✅).
+
+def reply_only(msg):
+    """The reply without the coach's blocks, which are never read aloud.
+
+    The opening block is: "Corrected:", the corrected sentences, optional expression
+    tables, "---" (or a lone ✅). The closing block is "---", then "From my reply:" and
+    its tables, to the end.
     """
     lines = [ln.strip() for ln in msg.strip().splitlines()]
     if not lines:
         return ""
     body = msg.strip().splitlines()
     if lines[0].startswith("✅") and len(lines[0]) <= 3:
-        return "\n".join(body[1:]).strip()
-    if not re.match(r"(?:📝\s*)?\**Corrected\**\s*:", lines[0]):
-        return msg.strip()
-    end = lines.index("---") if "---" in lines else len(lines)
-    return "\n".join(body[end + 1:]).strip()
+        start = 1
+    elif re.match(r"(?:📝\s*)?\**Corrected\**\s*:", lines[0]):
+        start = lines.index("---") + 1 if "---" in lines else len(lines)
+    else:
+        start = 0
+    end = next((i for i in range(start, len(lines)) if REPLY_EXPRESSIONS.match(lines[i])), len(lines))
+    if end < len(lines):
+        while end > start and lines[end - 1] in ("", "---"):
+            end -= 1
+    return "\n".join(body[start:end]).strip()
 
 
 def plain(text):

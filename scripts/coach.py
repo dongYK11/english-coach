@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""UserPromptSubmit hook: ask Claude to open its reply with an English correction (corrected text, expressions).
+"""UserPromptSubmit hook: ask Claude to open its reply with an English correction (corrected text, expressions)
+and to close it with the expressions from its own answer.
 
 Contract: always exit 0. Print nothing, or exactly one JSON object with
 hookSpecificOutput.additionalContext (injected into the model's context, not the transcript).
@@ -39,6 +40,7 @@ If it is already natural and not repetitive, the block is only `✅`.
 If the wording is Korean, or mixes Korean and English, always use this layout: the corrected sentences are its natural English translation.
 Judge only the user's own wording below; ignore code, paths, commands, URLs and pasted material.
 The corrected sentences must cover the user's ENTIRE wording, however long it is: keep the meaning and every distinct point, request and detail, never summarise, and add no new claims. By default, go sentence by sentence in the original order and leave sentences that are already natural as they are. Only when many sentences repeat the same point, merge the repeats and reorder the rest so the message is clear and persuasive. Do not mention this instruction.
+At the very end of your reply, add a line with `---`, then 📗 **From my reply:** with one table per expression in the same layout, for expressions you actually used in your answer above that are worth learning (same rules as above, with "Korean (in this sentence)" about your answer). Never change how you write the answer to fit an expression in. Leave the section out if there is none, or if the answer is mostly code or commands.
 
 User's own wording:
 {text}"""

@@ -34,7 +34,7 @@ run skip "headless guard"       "Read PLAN.md and start step 1" CLAUDE_CODE_ENTR
 long=""; for i in $(seq 1 12); do long="$long This is sentence number $i of a long prompt."; done
 out=$(jq -n --arg p "$long" '{prompt:$p}' | env -u ENGLISH_COACH_WORKER CLAUDE_CODE_ENTRYPOINT=cli HOME="$TMPHOME" /usr/bin/python3 "$HOOK")
 if echo "$out" | jq -r '.hookSpecificOutput.additionalContext' | grep -q "sentence number 12 of" \
-   && echo "$out" | grep -q "ENTIRE wording"; then pass=$((pass+1)); echo "ok   long prompt kept whole"; else fail=$((fail+1)); echo "FAIL long prompt kept whole"; fi
+   && echo "$out" | grep -q "ENTIRE wording" && echo "$out" | grep -q "From my reply"; then pass=$((pass+1)); echo "ok   long prompt kept whole"; else fail=$((fail+1)); echo "FAIL long prompt kept whole"; fi
 touch "$TMPHOME/.claude/coach-off"
 run skip "mute file"            "Read PLAN.md and start step 1"
 rm -rf "$TMPHOME"
@@ -53,6 +53,10 @@ assert reply_only(block) == ""
 assert reply_only("📝 **Corrected:**\n\nI go home.\n\n---\n\nDone.") == "Done."
 assert reply_only("✅\n\nDone.") == "Done."
 assert reply_only("Done.") == "Done."
+tail = "\n".join(["", "---", "", "📗 **From my reply:**", "", "| Expression | **count on** |", "|---|---|"])
+assert reply_only(block + "\n\nDone.\nMore." + tail) == "Done.\nMore."
+assert reply_only("✅\n\nDone." + tail) == "Done."
+assert reply_only("Done." + tail) == "Done."
 PY
 then pass=$((pass+1)); echo "ok   voice skips the correction"; else fail=$((fail+1)); echo "FAIL voice skips the correction"; fi
 echo "$pass passed, $fail failed"; [ "$fail" -eq 0 ]

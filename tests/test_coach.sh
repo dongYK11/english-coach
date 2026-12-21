@@ -18,6 +18,13 @@ run() { # run <expect: fire|skip> <name> <prompt> [env...]
   fi
 }
 TMPHOME=$(mktemp -d); mkdir -p "$TMPHOME/.claude"
+# No native language set yet: the coach asks for it instead of coaching.
+out=$(jq -n '{prompt:"Read PLAN.md and start step 1"}' | env -u ENGLISH_COACH_WORKER CLAUDE_CODE_ENTRYPOINT=cli HOME="$TMPHOME" /usr/bin/python3 "$HOOK")
+if echo "$out" | jq -r '.hookSpecificOutput.additionalContext' | grep -q "/english-coach:language"; then pass=$((pass+1)); echo "ok   asks native language"; else fail=$((fail+1)); echo "FAIL asks native language"; fi
+HOME="$TMPHOME" /usr/bin/python3 "$(dirname "$HOOK")/language.py" spanish >/dev/null
+out=$(jq -n '{prompt:"Read PLAN.md and start step 1"}' | env -u ENGLISH_COACH_WORKER CLAUDE_CODE_ENTRYPOINT=cli HOME="$TMPHOME" /usr/bin/python3 "$HOOK")
+ctx=$(echo "$out" | jq -r '.hookSpecificOutput.additionalContext')
+if echo "$ctx" | grep -q "Spanish (general)" && ! echo "$ctx" | grep -q "Korean"; then pass=$((pass+1)); echo "ok   uses native language"; else fail=$((fail+1)); echo "FAIL uses native language"; fi
 run fire "plain English"        "Read PLAN.md and start the step 1 please"
 run fire "words after a paste"  $'<pasted_content id="a1">\nfoo\n</pasted_content id="a1">\n\nWhy this is not work?'
 run skip "slash command"        "/plugin install foo bar baz"

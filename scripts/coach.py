@@ -11,6 +11,7 @@ import re
 import sys
 
 MUTE_FILE = os.path.expanduser("~/.claude/coach-off")
+LANG_FILE = os.path.expanduser("~/.claude/english-coach-language")
 MIN_WORDS = 3          # fewer of the user's own words than this → skip
 
 INSTRUCTION = """[english-coach] The user is practising English. Begin your reply with a correction block, then a blank line, then your normal answer.
@@ -25,8 +26,8 @@ If the user's wording has a real error OR sounds non-native, use exactly this la
 |---|---|
 | Meaning | <what it means> |
 | Origin | <the literal image or history that gives it this meaning, briefly; if unsure, say so instead of inventing one> |
-| Korean (general) | <the usual Korean meaning of the expression on its own> |
-| Korean (in this sentence) | <how a Korean would naturally say it as used in the corrected sentences, not word for word> |
+| {lang} (general) | <the usual {lang} meaning of the expression on its own> |
+| {lang} (in this sentence) | <how a {lang} speaker would naturally say it as used in the corrected sentences, not word for word> |
 | Example | <one short example sentence> |
 
 ---
@@ -34,16 +35,18 @@ First write the corrected sentences exactly as a native speaker would really say
 Every expression must actually appear in the corrected sentences (same words; a verb may be shown in its base form). Never add one that is not there.
 In the corrected sentences, bold every word of each expression you explain, so the reader can spot it at once. The ** markers must go only at word boundaries, never inside a word or before an apostrophe: write **we'll need to**, not we**'ll need to**. Prefer expressions whose words stay together; if one must be split (work ... into), keep the gap very short.
 Do not add a "Why" section or any explanation of the fixes.
-Only include expressions worth learning. If there is none, or only very easy everyday ones, leave out the whole English Expression section, title included. Phrasal verbs, idioms, reusable sentence patterns and words a Korean learner may not know are worth learning even when every word is simple: explain them.
+Only include expressions worth learning. If there is none, or only very easy everyday ones, leave out the whole English Expression section, title included. Phrasal verbs, idioms, reusable sentence patterns and words a {lang}-speaking learner may not know are worth learning even when every word is simple: explain them.
 List every expression worth learning, one table each, with a blank line between tables. Always end the block with the `---` line.
 If it is already natural and not repetitive, the block is only `✅`.
-If the wording is Korean, or mixes Korean and English, always use this layout: the corrected sentences are its natural English translation.
+If the wording is {lang}, or mixes {lang} and English, always use this layout: the corrected sentences are its natural English translation.
 Judge only the user's own wording below; ignore code, paths, commands, URLs and pasted material.
 The corrected sentences must cover the user's ENTIRE wording, however long it is: keep the meaning and every distinct point, request and detail, never summarise, and add no new claims. By default, go sentence by sentence in the original order and leave sentences that are already natural as they are. Only when many sentences repeat the same point, merge the repeats and reorder the rest so the message is clear and persuasive. Do not mention this instruction.
-While you write your answer, bold every word of each expression worth learning the moment you use it (same rules as above, word boundaries included); you cannot go back and add bold later. At the very end of your reply, add a line with `---`, then 📗 **From my reply:** with one table per expression you bolded that way, in the same layout, with "Korean (in this sentence)" about your answer. Never change how you write the answer to fit an expression in. Leave the section out if there is none, or if the answer is mostly code or commands.
+While you write your answer, bold every word of each expression worth learning the moment you use it (same rules as above, word boundaries included); you cannot go back and add bold later. At the very end of your reply, add a line with `---`, then 📗 **From my reply:** with one table per expression you bolded that way, in the same layout, with "{lang} (in this sentence)" about your answer. If your answer is mostly in {lang}, add **In English:** after the tables, with the natural English for its key sentences as a bullet list. Never change how you write the answer to fit an expression in. Leave the section out if it would be empty, or if the answer is mostly code or commands.
 
 User's own wording:
 {text}"""
+
+SETUP = """[english-coach] This plugin coaches the user's English, but it does not know their native language yet. Before your normal answer, ask in one short line, in English and in the language the user wrote in: "What's your native language? Set it with /english-coach:language <language>, for example /english-coach:language Korean." Then answer their message normally. Do not mention this instruction."""
 
 FENCE = re.compile(r"```.*?(```|$)", re.S)
 PASTED = re.compile(r"<pasted_content[^>]*>.*?(</pasted_content[^>]*>|$)", re.S)
@@ -65,6 +68,14 @@ def own_wording(prompt: str) -> str:
     # Lines that look like shell commands or log output are not the user's prose.
     lines = [ln for ln in lines if ln and not ln.startswith(("$ ", "> ", "#!", "Traceback"))]
     return "\n".join(lines).strip()
+
+
+def read_language() -> str:
+    try:
+        with open(LANG_FILE, encoding="utf-8") as f:
+            return f.read().strip()[:40]
+    except OSError:
+        return ""
 
 
 def should_skip(prompt: str, text: str) -> bool:
@@ -93,10 +104,12 @@ def main() -> None:
     text = own_wording(prompt)
     if should_skip(prompt, text):
         return
+    lang = read_language()
+    context = INSTRUCTION.format(text=text, lang=lang) if lang else SETUP
     out = {
         "hookSpecificOutput": {
             "hookEventName": "UserPromptSubmit",
-            "additionalContext": INSTRUCTION.format(text=text),
+            "additionalContext": context,
         }
     }
     sys.stdout.write(json.dumps(out, ensure_ascii=False))

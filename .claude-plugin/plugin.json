@@ -1,5 +1,5 @@
 {
   "name": "english-coach",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "English coach on each prompt, and a spoken English summary of each reply."
 }

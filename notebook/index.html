@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My English notebook</title>
+<meta name="claude:search" content="A personal English vocabulary notebook. Each saved word or phrase is a card with its meaning, origin, translations, example sentences, synonyms and antonym. You can search, filter by type and learning status, hear a phrase read aloud, and review cards one at a time like flashcards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#12131a);--ink:light-dark(#15161c,#eceef5);--soft:light-dark(#5d6170,#9ea3b5);--line:light-dark(#e4e6ee,#2a2d3a);--card:light-dark(#ffffff,#1a1c26);--blue:light-dark(#2343d8,#8ea2ff);--hl:light-dark(#ffe14d,#8a7300);--band:light-dark(#2343d8,#1a2358)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Familjen Grotesk",Inter,sans-serif;line-height:1.05;margin:0}
+.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+header{background:var(--band);color:#fff;padding-block:28px 22px}
+header .row{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(32px,5vw,48px)}
+header p{margin:6px 0 0;color:#d6dcff;font-size:15px}
+.tools{max-width:1240px;margin:18px auto 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input[type=search]{flex:1 1 220px;font:16px Inter,sans-serif;padding:11px 14px;border-radius:10px;border:0;background:#fff;color:#15161c;min-height:44px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+header button{background:transparent;color:#fff;border-color:#ffffff66}
+header button.on{background:#fff;color:#1a2358;border-color:#fff}
+#review{background:var(--hl);color:#15161c;border-color:transparent}
+main{max-width:1240px;margin:0 auto;padding-block:24px 48px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.chips button{min-height:38px;font-size:14px}
+.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 18px 14px;display:flex;flex-direction:column;gap:10px}
+.top{display:flex;gap:10px;align-items:start;justify-content:space-between}
+.word{font-size:26px;display:inline;background:linear-gradient(transparent 55%,var(--hl) 55%);padding:0 3px}
+.meta{color:var(--soft);font-size:13px;margin-top:6px}
+.native{font-size:17px;font-weight:500}
+.quote{margin:0;color:var(--soft);font-size:15px;border-left:3px solid var(--blue);padding-left:10px}
+.say{width:44px;height:44px;padding:0;display:grid;place-items:center;flex:none;border-radius:50%}
+.say svg{width:20px;height:20px;fill:currentColor}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.status{min-height:36px;font-size:13px;padding:0 12px}
+.status[data-s=new]{color:var(--blue);border-color:var(--blue)}
+.status[data-s=learning]{background:var(--hl);color:#15161c;border-color:transparent}
+.status[data-s=known]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+details summary{cursor:pointer;color:var(--blue);font-weight:600;font-size:14px;min-height:36px;display:flex;align-items:center}
+.sense{border-top:1px solid var(--line);padding-top:10px;margin-top:6px}
+.sense h3{font-size:15px;color:var(--soft);margin-bottom:6px;font-family:Inter,sans-serif;font-weight:600}
+dl{margin:0;display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:6px 12px;font-size:14px}
+dt{color:var(--soft)}dd{margin:0}
+.ex{display:block}
+.empty{border:2px dashed var(--line);border-radius:16px;padding:40px 24px;text-align:center;max-width:640px;margin:20px auto}
+.empty h2{font-size:30px;margin-bottom:10px}
+.empty code{background:var(--line);padding:2px 8px;border-radius:6px}
+.note{color:var(--soft);text-align:center}
+#deck{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;gap:20px;z-index:5}
+#deck.open{display:flex}
+#deck .big{font-size:clamp(34px,8vw,56px);font-family:"Familjen Grotesk",sans-serif;text-align:center;background:linear-gradient(transparent 60%,var(--hl) 60%);padding:0 6px}
+#deck .back{max-width:560px;text-align:center;display:none}
+#deck .back.show{display:block}
+#deck .back p{margin:8px 0}
+#deck .bar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#deck .count{color:var(--soft);font-size:14px}
+@media (prefers-reduced-motion:no-preference){.card{transition:border-color .2s}.card:hover{border-color:var(--blue)}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="row">
+    <div>
+      <h1>My English notebook</h1>
+      <p id="sum">Loading your words…</p>
+    </div>
+    <button id="review" type="button">Review cards</button>
+  </div>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Search words, meanings, examples" aria-label="Search">
+    <button type="button" class="on" data-st="all">All</button>
+    <button type="button" data-st="new">New</button>
+    <button type="button" data-st="learning">Learning</button>
+    <button type="button" data-st="known">Known</button>
+  </div>
+</header>
+<main class="band">
+  <div class="chips" id="types"></div>
+  <div class="grid" id="grid"></div>
+  <div id="msg"></div>
+</main>
+<div id="deck" role="dialog" aria-label="Review cards">
+  <div class="count" id="dcount"></div>
+  <div class="big" id="dword"></div>
+  <div class="back" id="dback"></div>
+  <div class="bar" id="dbar1"><button type="button" id="dshow">Show meaning</button><button type="button" id="dsay">Listen</button></div>
+  <div class="bar" id="dbar2" hidden><button type="button" id="dagain">Still learning</button><button type="button" id="dgot">I know this</button></div>
+  <button type="button" id="dclose">Close</button>
+</div>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const order = ['new','learning','known'];
+const label = {new:'New',learning:'Learning',known:'Known'};
+const icon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+let words = [], st = 'all', ty = 'all', db = null, tts = null, deck = [], di = 0, loaded = false;
+
+const lang = w => w.lang || 'Korean';
+const senseHtml = (s, w, i, n) => {
+  const rows = [
+    ['Meaning', s.meaning], ['Origin', s.origin],
+    [lang(w)+' (general)', s.nativeGeneral], ['Example (general)', s.exGeneral],
+    [lang(w)+' (in this sentence)', s.nativeHere], ['Example (in this sentence)', s.exHere],
+    ['Example (same meaning)', s.exSame], ['Synonyms', s.synonyms], ['Antonym', s.antonym]
+  ].filter(r => r[1]);
+  return `<div class="sense">${n > 1 ? `<h3>Sense ${i+1}</h3>` : ''}<dl>${rows.map(([k,v]) =>
+    `<dt>${esc(k)}</dt><dd>${String(v).split(' / ').map(x => `<span class="ex">${esc(x)}</span>`).join('')}</dd>`).join('')}</dl></div>`;
+};
+const cardHtml = w => {
+  const s = (w.senses || [])[0] || {};
+  const n = (w.senses || []).length;
+  return `<article class="card" data-id="${esc(w.id)}">
+    <div class="top"><div><h2 class="word">${esc(w.expr)}</h2>
+      <div class="meta">${esc(w.type || 'expression')}${w.added ? ' · ' + esc(w.added) : ''}${n > 1 ? ' · ' + n + ' senses' : ''}</div></div>
+      ${tts ? `<button type="button" class="say" data-say="${esc(w.expr)}" aria-label="Listen to ${esc(w.expr)}">${icon}</button>` : ''}</div>
+    <div class="native">${esc(s.nativeGeneral || s.meaning || '')}</div>
+    ${s.exHere ? `<p class="quote">${esc(s.exHere)}</p>` : ''}
+    <details><summary>Full table</summary>${(w.senses || []).map((x,i) => senseHtml(x, w, i, n)).join('')}</details>
+    <div class="foot"><button type="button" class="status" data-s="${esc(w.status || 'new')}" data-id="${esc(w.id)}">${label[w.status] || 'New'}</button></div>
+  </article>`;
+};
+const match = (w, q) => !q || JSON.stringify([w.expr, w.senses]).toLowerCase().includes(q);
+const shown = () => {
+  const q = $('q').value.trim().toLowerCase();
+  return words.filter(w => (st === 'all' || (w.status || 'new') === st) && (ty === 'all' || w.type === ty) && match(w, q));
+};
+const render = () => {
+  const types = [...new Set(words.map(w => w.type).filter(Boolean))].sort();
+  $('types').innerHTML = types.length > 1 ? ['all', ...types].map(t =>
+    `<button type="button" data-ty="${esc(t)}" class="${t === ty ? 'on' : ''}">${t === 'all' ? 'All types' : esc(t)}</button>`).join('') : '';
+  const c = {new:0, learning:0, known:0};
+  words.forEach(w => c[w.status || 'new']++);
+  $('sum').textContent = loaded ? `${words.length} saved · ${c.new} new · ${c.learning} learning · ${c.known} known` : 'Loading your words…';
+  const list = shown();
+  $('grid').innerHTML = list.map(cardHtml).join('');
+  $('msg').innerHTML = !loaded ? '' : words.length === 0
+    ? `<div class="empty"><h2>Your notebook is empty</h2><p>In any Claude Code session with the english-coach plugin, type <code>/english-coach:save clear the air</code>, or just say “save this word”. The card appears here right away, on your phone too.</p></div>`
+    : list.length === 0 ? '<p class="note">No cards match.</p>' : '';
+};
+const setStatus = async (id, s) => {
+  const w = words.find(x => x.id === id); if (!w || !db) return;
+  w.status = s; render();
+  try { await db.doc('words/' + id).update({status: s}); } catch (e) { $('msg').innerHTML = '<p class="note">Could not save the status. Try again.</p>'; }
+};
+const say = async text => { if (!tts) return; try { await tts.speak(text, {language: 'en'}); } catch (e) {} };
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.st) { st = b.dataset.st; document.querySelectorAll('[data-st]').forEach(x => x.classList.toggle('on', x === b)); render(); }
+  else if (b.dataset.ty) { ty = b.dataset.ty; render(); }
+  else if (b.dataset.say) say(b.dataset.say);
+  else if (b.classList.contains('status')) setStatus(b.dataset.id, order[(order.indexOf(b.dataset.s) + 1) % 3]);
+});
+$('q').addEventListener('input', render);
+
+const showCard = () => {
+  const w = deck[di];
+  $('dcount').textContent = deck.length ? `${di + 1} of ${deck.length}` : '';
+  if (!w) { $('dword').textContent = 'All done'; $('dback').className = 'back show'; $('dback').innerHTML = '<p>You went through every card.</p>'; $('dbar1').hidden = true; $('dbar2').hidden = true; return; }
+  const s = (w.senses || [])[0] || {};
+  $('dword').textContent = w.expr;
+  $('dback').className = 'back';
+  $('dback').innerHTML = `<p><strong>${esc(s.nativeGeneral || '')}</strong></p><p>${esc(s.meaning || '')}</p>${s.exHere ? `<p class="quote">${esc(s.exHere)}</p>` : ''}`;
+  $('dbar1').hidden = false; $('dbar2').hidden = true; $('dsay').hidden = !tts;
+};
+$('review').addEventListener('click', () => {
+  deck = words.filter(w => (w.status || 'new') !== 'known').sort(() => Math.random() - .5);
+  if (!deck.length) deck = [...words];
+  di = 0; $('deck').classList.add('open'); showCard();
+});
+$('dshow').addEventListener('click', () => { $('dback').className = 'back show'; $('dbar1').hidden = true; $('dbar2').hidden = false; });
+$('dsay').addEventListener('click', () => deck[di] && say(deck[di].expr));
+$('dagain').addEventListener('click', () => { setStatus(deck[di].id, 'learning'); di++; showCard(); });
+$('dgot').addEventListener('click', () => { setStatus(deck[di].id, 'known'); di++; showCard(); });
+$('dclose').addEventListener('click', () => $('deck').classList.remove('open'));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('deck').classList.remove('open'); });
+
+render();
+const timer = setTimeout(() => { if (!loaded) $('sum').textContent = 'Still loading. Check your connection or open this page on claude.ai.'; }, 10000);
+(async () => {
+  const c = window.claude;
+  if (!c || !c.use) { $('sum').textContent = 'Open this page on claude.ai to see your words.'; return; }
+  c.use('tts').then(t => { tts = t; if (loaded) render(); }).catch(() => {});
+  db = await c.use('db');
+  if (!db) { clearTimeout(timer); $('sum').textContent = 'Sign in to claude.ai to see your words.'; return; }
+  db.collection('words').onSnapshot(snap => {
+    clearTimeout(timer); loaded = true;
+    words = snap.docs.map(d => ({id: d.id, ...d.data()})).sort((a, b) => String(b.added || '').localeCompare(String(a.added || '')) || String(a.expr).localeCompare(String(b.expr)));
+    render();
+  }, () => { clearTimeout(timer); $('sum').textContent = 'Could not load your words.'; });
+})();
+}
+</script>
+</body>
+</html>

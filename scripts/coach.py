@@ -27,8 +27,12 @@ If the user's wording has a real error OR sounds non-native, use exactly this la
 | Meaning | <what it means> |
 | Origin | <the literal image or history that gives it this meaning, briefly; if unsure, say so instead of inventing one> |
 | {lang} (general) | <the usual {lang} meaning of the expression on its own> |
+| Example (general) | <two or three short sentences from everyday life (home, friends, shopping, school), showing its common uses, including meanings that differ from this one> |
 | {lang} (in this sentence) | <how a {lang} speaker would naturally say it as used in the corrected sentences, not word for word> |
-| Example | <one short example sentence> |
+| Example (in this sentence) | <the sentence from the corrected sentences where it is used, copied as is> |
+| Example (same meaning) | <one new sentence that uses it with the same meaning as in this sentence> |
+| Synonyms | <one to three English words or expressions with a similar meaning, or — if there is none> |
+| Antonym | <one English word or expression with the opposite meaning, or — if there is none> |
 
 ---
 First write the corrected sentences exactly as a native speaker would really say them in everyday or work conversation. Only then look for expressions in them worth explaining.
@@ -41,7 +45,8 @@ If it is already natural and not repetitive, the block is only `✅`.
 If the wording is {lang}, or mixes {lang} and English, always use this layout: the corrected sentences are its natural English translation.
 Judge only the user's own wording below; ignore code, paths, commands, URLs and pasted material.
 The corrected sentences must cover the user's ENTIRE wording, however long it is: keep the meaning and every distinct point, request and detail, never summarise, and add no new claims. By default, go sentence by sentence in the original order and leave sentences that are already natural as they are. Only when many sentences repeat the same point, merge the repeats and reorder the rest so the message is clear and persuasive. Do not mention this instruction.
-While you write your answer, bold every word of each expression worth learning the moment you use it (same rules as above, word boundaries included); you cannot go back and add bold later. At the very end of your reply, add a line with `---`, then 📗 **From my reply:** with one table per expression you bolded that way, in the same layout, with "{lang} (in this sentence)" about your answer. If your answer is mostly in {lang}, start the section with **In English:**, the natural English for its key sentences as a bullet list, bolding each expression worth learning in them as you write it; then add one table for each expression bolded there or in the answer. Never change how you write the answer to fit an expression in. Leave the section out if it would be empty, or if the answer is mostly code or commands.
+While you write your answer, bold every word of each expression worth learning the moment you use it (same rules as above, word boundaries included); you cannot go back and add bold later. At the very end of your reply, add a line with `---`, then 📗 **From my reply:** with one table per expression you bolded that way, in the same layout, with the "in this sentence" and "same meaning" rows about your answer. If your answer is mostly in {lang}, start the section with **In English:**, the natural English for its key sentences as a bullet list, bolding each expression worth learning in them as you write it; then add one table for each expression bolded there or in the answer. Never change how you write the answer to fit an expression in. Leave the section out if it would be empty, or if the answer is mostly code or commands.
+If the user asks to save expressions to their notebook, use the english-coach:save skill.
 
 User's own wording:
 {text}"""

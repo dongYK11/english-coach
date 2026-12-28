@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My English notebook</title>
-<meta name="claude:search" content="A personal English vocabulary notebook. Each saved word or phrase is a card with its meaning, origin, translations, example sentences, synonyms and antonym. You can search, filter by type, hear a phrase read aloud, and review cards one at a time like flashcards.">
+<meta name="claude:search" content="A personal English vocabulary notebook. Each saved word or phrase is a card with its meaning, origin, translations, example sentences, synonyms and antonym. You can search, filter by type, hear a phrase read aloud, and review cards one at a time like flashcards. A Talks tab keeps claim trees of any depth for presentations, edited as an indented outline, and shows each point beside what to say about it, indented the same way, and as slides.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -58,6 +58,41 @@ dt{color:var(--soft)}dd{margin:0}
 #deck .back p{margin:8px 0}
 #deck .bar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 #deck .count{color:var(--soft);font-size:14px}
+[hidden]{display:none!important}
+.tabs{display:flex;gap:8px;margin-top:14px}
+.tabs button.on{background:#fff;color:#1a2358;border-color:#fff}
+.talk h2{font-size:24px}
+.pill{display:inline-block;font-size:13px;padding:2px 10px;border-radius:999px;background:var(--line)}
+.pill.ready{background:var(--hl);color:#15161c}
+.tree,.tree ul{list-style:none;margin:0;padding-left:20px}
+.tree{padding-left:0}
+.tree li{position:relative;padding:4px 0 4px 14px;border-left:2px solid var(--line)}
+.tree li::before{content:"";position:absolute;left:0;top:16px;width:10px;border-top:2px solid var(--line)}
+.tree>li{border-left-color:var(--blue)}
+.tree>li>span{font-weight:600;font-size:17px}
+.tree span{display:block}
+.detail{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:16px}
+.detail .bar{display:flex;flex-wrap:wrap;gap:8px}
+.rows{display:grid;border:1px solid var(--line);border-radius:12px;overflow:clip}
+.rh,.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:0 20px;padding:8px 14px}
+.rh{position:sticky;top:0;background:var(--card);font-weight:600;color:var(--soft);font-size:14px;border-bottom:1px solid var(--line);z-index:1}
+.row2{border-top:1px solid var(--line)}
+.row2>div{margin-left:calc(min(var(--d),8) * 18px);padding-left:10px;border-left:2px solid var(--line)}
+.row2[data-d="0"]>div{border-left-color:var(--blue)}
+.row2[data-d="0"] .tp{font-weight:600}
+.row2[data-d="1"] .tp{font-weight:600}
+.tp{font-size:15px;color:var(--soft)}
+.ts{font-size:16px}
+.ts strong{background:linear-gradient(transparent 60%,var(--hl) 60%)}
+.stale{background:var(--hl);color:#15161c;border-radius:10px;padding:10px 14px;font-size:14px}
+@media(max-width:700px){.rh{display:none}.row2{grid-template-columns:minmax(0,1fr)}.row2>div{margin-left:calc(min(var(--d),6) * 12px)}.row2 .tp{border-left:0;font-size:13px}}
+#show{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:6}
+#show.open{display:flex}
+#slides{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory}
+.slide{flex:0 0 100%;scroll-snap-align:start;padding:32px max(6vw,16px);overflow-y:auto;display:flex;flex-direction:column;gap:14px;max-width:100%}
+.slide h2{font-size:clamp(30px,5vw,46px)}
+.slide ul{font-size:19px;margin:0;padding-left:22px}
+#show .nav{display:flex;gap:8px;justify-content:center;align-items:center;padding:12px;border-top:1px solid var(--line);flex-wrap:wrap}
 @media (prefers-reduced-motion:no-preference){.card{transition:border-color .2s}.card:hover{border-color:var(--blue)}}
 </style>
 </head>
@@ -70,15 +105,27 @@ dt{color:var(--soft)}dd{margin:0}
     </div>
     <button id="review" type="button">Review cards</button>
   </div>
-  <div class="tools">
+  <div class="row"><div class="tabs"><button type="button" id="tabW" class="on">Words</button><button type="button" id="tabT">Talks</button></div></div>
+  <div class="tools" id="tools">
     <input id="q" type="search" placeholder="Search words, meanings, examples" aria-label="Search">
   </div>
 </header>
 <main class="band">
-  <div class="chips" id="types"></div>
-  <div class="grid" id="grid"></div>
-  <div id="msg"></div>
+  <section id="wordsView">
+    <div class="chips" id="types"></div>
+    <div class="grid" id="grid"></div>
+    <div id="msg"></div>
+  </section>
+  <section id="talksView" hidden>
+    <div class="grid" id="tgrid"></div>
+    <div id="tdetail"></div>
+    <div id="tmsg"></div>
+  </section>
 </main>
+<div id="show" role="dialog" aria-label="Presentation">
+  <div id="slides"></div>
+  <div class="nav"><button type="button" id="sprev">Previous</button><span id="scount" class="meta"></span><button type="button" id="snext">Next</button><button type="button" id="ssay">Listen</button><button type="button" id="sclose">Close</button></div>
+</div>
 <div id="deck" role="dialog" aria-label="Review cards">
   <div class="count" id="dcount"></div>
   <div class="big" id="dword"></div>
@@ -92,7 +139,7 @@ dt{color:var(--soft)}dd{margin:0}
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
-let words = [], ty = 'all', db = null, tts = null, deck = [], di = 0, loaded = false;
+let talks = [], cur = null, view = 'words', words = [], ty = 'all', db = null, tts = null, deck = [], di = 0, loaded = false;
 
 const lang = w => w.lang || 'Korean';
 const senseHtml = (s, w, i, n) => {
@@ -142,6 +189,102 @@ document.addEventListener('click', e => {
 });
 $('q').addEventListener('input', render);
 
+// ---- Talks: claim trees (an indented outline, two spaces a level, any depth) and slides ----
+const bold = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+const parse = text => {
+  const root = {children: []}, stack = [{d: -1, n: root}];
+  String(text || '').split('\n').forEach(line => {
+    if (!line.trim()) return;
+    const ind = line.match(/^[ \t│├└─]*/)[0].replace(/\t/g, '  ').length;
+    const t = line.trim().replace(/^[│├└─\s]+/, '').replace(/^[-*•]\s+/, '');
+    if (!t) return;
+    const n = {t, children: []}, d = Math.floor(ind / (/[│├└]/.test(line) ? 4 : 2));
+    while (stack.length > 1 && stack[stack.length - 1].d >= d) stack.pop();
+    stack[stack.length - 1].n.children.push(n); stack.push({d, n});
+  });
+  return root.children;
+};
+const treeHtml = ns => ns.length ? `<ul>${ns.map(n => `<li><span>${bold(n.t)}</span>${treeHtml(n.children)}</li>`).join('')}</ul>` : '';
+const talkCard = t => `<article class="card talk" data-talk="${esc(t.id)}" tabindex="0">
+  <h2>${esc(t.title || 'Untitled talk')}</h2>
+  <div class="meta"><span class="pill ${has(t) ? 'ready' : ''}">${has(t) ? 'Presentation ready' : 'Tree in progress'}</span>${t.updated ? ' · ' + esc(t.updated) : ''}</div>
+  <p class="quote">${esc(t.claim || (parse(t.outline)[0] || {}).t || '')}</p></article>`;
+const renderTalks = () => {
+  const t = cur && talks.find(x => x.id === cur);
+  $('tgrid').innerHTML = t ? '' : talks.map(talkCard).join('');
+  $('tmsg').innerHTML = !loaded || t || talks.length ? '' :
+    '<div class="empty"><h2>No talks yet</h2><p>Build a claim tree with Claude in any session, then say “save this tree”. Say “the tree is ready” and it becomes a presentation here.</p></div>';
+  if (!t) { $('tdetail').innerHTML = ''; return; }
+  if ($('outline')) return; // editing: leave the field alone
+  $('tdetail').innerHTML = `<div class="detail"><div class="bar"><button type="button" id="tback">All talks</button><button type="button" id="tedit">Edit tree</button>${has(t) ? '<button type="button" id="tpresent">Present</button>' : ''}</div>
+    <h2>${esc(t.title || 'Untitled talk')}</h2>
+    ${has(t) && t.presentedOutline && t.presentedOutline !== t.outline ? '<div class="stale">The tree changed after this presentation was written. Say “the tree is ready” to update it.</div>' : ''}
+    ${has(t) ? rowsHtml(t.speech, true) : `<ul class="tree">${treeHtml(parse(t.outline)).slice(4, -5)}</ul>`}</div>`;
+};
+const has = t => Array.isArray(t.speech) && t.speech.length > 0;
+const rowsHtml = (rows, head) => `<div class="rows">${head ? '<div class="rh"><div>Tree</div><div>What to say</div></div>' : ''}${rows.map(r =>
+  `<div class="row2" data-d="${Math.max(0, r.depth | 0)}" style="--d:${Math.max(0, r.depth | 0)}"><div class="tp">${esc(r.point)}</div><div class="ts">${bold(r.say)}</div></div>`).join('')}</div>`;
+const openEdit = () => {
+  const t = talks.find(x => x.id === cur); if (!t) return;
+  $('tdetail').innerHTML = `<div class="detail"><h2>${esc(t.title || 'Untitled talk')}</h2>
+    <p class="meta">One point per line. Indent two spaces for each level below; go as deep as you like.</p>
+    <textarea id="outline" aria-label="Tree outline"></textarea>
+    <div class="bar"><button type="button" id="tsave">Save tree</button><button type="button" id="tcancel">Cancel</button></div></div>`;
+  $('outline').value = t.outline || '';
+};
+const saveEdit = async () => {
+  const t = talks.find(x => x.id === cur); if (!t || !db) return;
+  const outline = $('outline').value, d = new Date();
+  const updated = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  try { await db.doc('talks/' + t.id).update({outline, updated}); t.outline = outline; t.updated = updated; $('tdetail').innerHTML = ''; renderTalks(); }
+  catch (e) { $('tmsg').innerHTML = '<p class="note">Could not save the tree. Try again.</p>'; }
+};
+let si = 0;
+let groups = [];
+const present = () => {
+  const t = talks.find(x => x.id === cur); if (!t || !has(t)) return;
+  groups = []; let g = null;
+  t.speech.forEach(r => {
+    const d = r.depth | 0;
+    if (d <= 1 || !g) { g = {d, rows: []}; groups.push(g); } // the claim, each main branch and the closing open a slide
+    g.rows.push(r);
+  });
+  $('slides').innerHTML = groups.map(gr => `<section class="slide"><h2>${esc(gr.rows[0].point)}</h2>${rowsHtml(gr.rows, true)}</section>`).join('');
+  si = 0; $('show').classList.add('open'); $('ssay').hidden = !tts; go(0);
+};
+const go = i => {
+  const n = $('slides').children.length; si = Math.max(0, Math.min(n - 1, i));
+  $('slides').children[si]?.scrollIntoView({behavior: 'smooth', inline: 'start'});
+  $('scount').textContent = n ? `${si + 1} / ${n}` : '';
+};
+$('slides').addEventListener('scroll', () => { const w = $('slides').clientWidth; if (w) { si = Math.round($('slides').scrollLeft / w); $('scount').textContent = `${si + 1} / ${$('slides').children.length}`; } });
+$('sprev').addEventListener('click', () => go(si - 1));
+$('snext').addEventListener('click', () => go(si + 1));
+$('ssay').addEventListener('click', () => { const gr = groups[si]; if (gr) say(gr.rows.map(r => r.say).join(' ').replace(/\*\*/g, '')); });
+$('sclose').addEventListener('click', () => { $('show').classList.remove('open'); tts && tts.stop && tts.stop(); });
+document.addEventListener('keydown', e => { if (!$('show').classList.contains('open')) return; if (e.key === 'ArrowRight') go(si + 1); if (e.key === 'ArrowLeft') go(si - 1); if (e.key === 'Escape') $('sclose').click(); });
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-talk]'); if (c) { cur = c.dataset.talk; renderTalks(); return; }
+  const id = e.target.id;
+  if (id === 'tback') { cur = null; renderTalks(); }
+  else if (id === 'tedit') openEdit();
+  else if (id === 'tsave') saveEdit();
+  else if (id === 'tcancel') { $('tdetail').innerHTML = ''; renderTalks(); }
+  else if (id === 'tpresent') present();
+});
+document.addEventListener('keydown', e => { const c = e.target.closest && e.target.closest('[data-talk]'); if (c && e.key === 'Enter') { cur = c.dataset.talk; renderTalks(); } });
+const setView = v => {
+  view = v; $('tabW').classList.toggle('on', v === 'words'); $('tabT').classList.toggle('on', v === 'talks');
+  $('wordsView').hidden = v !== 'words'; $('talksView').hidden = v !== 'talks';
+  $('tools').hidden = v !== 'words'; $('review').hidden = v !== 'words';
+  try { const h = v === 'talks' ? '#talks' : ''; if ((location.hash || '') !== h && !(h === '' && location.hash === '#')) location.hash = h; } catch (e) {}
+  renderTalks();
+};
+$('tabW').addEventListener('click', () => setView('words'));
+$('tabT').addEventListener('click', () => setView('talks'));
+addEventListener('hashchange', () => setView(location.hash === '#talks' ? 'talks' : 'words'));
+setView(location.hash === '#talks' ? 'talks' : 'words');
+
 const showCard = () => {
   const w = deck[di];
   $('dcount').textContent = deck.length ? `${di + 1} of ${deck.length}` : '';
@@ -173,8 +316,12 @@ const timer = setTimeout(() => { if (!loaded) $('sum').textContent = 'Still load
   db.collection('words').onSnapshot(snap => {
     clearTimeout(timer); loaded = true;
     words = snap.docs.map(d => ({id: d.id, ...d.data()})).sort((a, b) => String(b.added || '').localeCompare(String(a.added || '')) || (b.order || 0) - (a.order || 0) || String(a.expr).localeCompare(String(b.expr)));
-    render();
+    render(); renderTalks();
   }, () => { clearTimeout(timer); $('sum').textContent = 'Could not load your words.'; });
+  db.collection('talks').onSnapshot(snap => {
+    talks = snap.docs.map(d => ({id: d.id, ...d.data()})).sort((a, b) => String(b.updated || '').localeCompare(String(a.updated || '')));
+    renderTalks();
+  }, () => {});
 })();
 }
 </script>

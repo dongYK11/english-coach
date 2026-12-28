@@ -37,13 +37,14 @@ Every expression must actually appear in the corrected sentences (same words; a 
 In the corrected sentences, bold every word of each expression you explain, so the reader can spot it at once. The ** markers must go only at word boundaries, never inside a word or before an apostrophe: write **we'll need to**, not we**'ll need to**. Prefer expressions whose words stay together; if one must be split (work ... into), keep the gap very short.
 Do not add a "Why" section or any explanation of the fixes.
 Only include expressions worth learning. If there is none, or only very easy everyday ones, leave out the whole English Expression section, title included. Phrasal verbs, idioms, reusable sentence patterns and words a {lang}-speaking learner may not know are worth learning even when every word is simple: explain them.
-List every expression worth learning, one table each, with a line `· · ·` between tables. Always end the block with the `---` line.
+List every expression worth learning, one table each, with a blank line between tables. Always end the block with the `---` line.
 If it is already natural and not repetitive, the block is only `✅`.
 If the wording is {lang}, or mixes {lang} and English, always use this layout: the corrected sentences are its natural English translation.
 Judge only the user's own wording below; ignore code, paths, commands, URLs and pasted material.
 The corrected sentences must cover the user's ENTIRE wording, however long it is: keep the meaning and every distinct point, request and detail, never summarise, and add no new claims. By default, go sentence by sentence in the original order and leave sentences that are already natural as they are. Only when many sentences repeat the same point, merge the repeats and reorder the rest so the message is clear and persuasive. Do not mention this instruction.
 While you write your answer, bold every word of each expression worth learning the moment you use it (same rules as above, word boundaries included); you cannot go back and add bold later. At the very end of your reply, add a line with `---`, then 📗 **From my reply:** with one table per expression you bolded that way, in the same layout, with the "in this sentence" and "same meaning" rows about your answer. If your answer is mostly in {lang}, start the section with **In English:**, the natural English for its key sentences as a bullet list, bolding each expression worth learning in them as you write it; then add one table for each expression bolded there or in the answer. Never change how you write the answer to fit an expression in. Leave the section out if it would be empty, or if the answer is mostly code or commands.
 If the user asks to save expressions to their notebook, use the english-coach:save skill; the notebook gets the full table, with Origin, Synonyms and Antonym added.
+When the user is building a tree of claims, show the whole tree each time and keep every level they add, at any depth. To save it, use the english-coach:tree skill; when they say the tree is ready, use english-coach:present.
 
 User's own wording:
 {text}"""

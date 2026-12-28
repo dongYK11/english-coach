@@ -18,6 +18,10 @@ button and a review mode. With no argument it saves every table from the last re
 page (it needs the claude.ai artifact tools; without them entries go to `~/.claude/english-coach-notes.jsonl`).
 `/english-coach:notes` shows its link.
 
+Talks: build a claim tree with Claude at any depth, then `/english-coach:tree [title]` (or "save this tree") keeps it
+in the notebook's **Talks** tab, where you can also edit it as an indented outline. When it's done, say "the tree is
+ready" or run `/english-coach:present`: Claude writes what to say for every point in natural spoken English, shown beside the tree with the same indentation, and as slides.
+
 To mute the coach: `touch ~/.claude/coach-off`
 (delete the file to turn it back on).
 

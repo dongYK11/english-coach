@@ -23,7 +23,7 @@ Evidence tags: **[measured]** run on this Mac · **[read]** official docs (code.
   pasted-only messages, mute file `~/.claude/coach-off`, and non-interactive runs (see Guards).
 - A first version was built and pipe-tested, then reverted at the developer's request [measured].
 
-## Feature B — voice (`Stop`, type `command`, `"async": true`)
+## Feature B — voice (removed 2026-12-28 at the developer's request; kept here as history) (`Stop`, type `command`, `"async": true`)
 - `Stop` fires only for the main agent, every turn end; not on user interrupt [read]. Subagents fire `SubagentStop`
   instead [read][measured: an Explore subagent logged only SubagentStop].
 - Input includes `last_assistant_message` [read][measured] → no transcript parsing needed.

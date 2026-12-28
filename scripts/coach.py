@@ -91,11 +91,9 @@ def should_skip(prompt: str, text: str) -> bool:
 
 
 def main() -> None:
-    # Guard 2: our own voice worker's `claude -p` calls.
-    if os.environ.get("ENGLISH_COACH_WORKER"):
-        return
-    # Guard 1: interactive sessions only (`claude -p` reports sdk-cli). Undocumented; may change.
-    if os.environ.get("CLAUDE_CODE_ENTRYPOINT") != "cli":
+    # Skip headless runs (`claude -p` and the SDK report an entrypoint starting with "sdk"; undocumented,
+    # may change). Every interactive surface (terminal, desktop app, IDE) is coached.
+    if os.environ.get("CLAUDE_CODE_ENTRYPOINT", "").startswith("sdk"):
         return
     if os.path.exists(MUTE_FILE):
         return

@@ -25,4 +25,4 @@ ready" or run `/english-coach:present`: Claude writes what to say for every poin
 To mute the coach: `touch ~/.claude/coach-off`
 (delete the file to turn it back on).
 
-Try it locally: `claude --plugin-dir ~/WorkingSpace/english-coach`. Tests: `bash tests/test_coach.sh`.
+Try it locally: `claude --plugin-dir ~/WorkingSpace/english-coach`. Tests: `bash tests/test_coach.sh` and `node tests/test_notebook.js`. The notebook data format: `notebook/SCHEMA.md`.

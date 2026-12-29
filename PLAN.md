@@ -1,7 +1,7 @@
-# english-coach — plan (draft, 2026-11-23)
+# english-coach — design notes
 
-A small standalone Claude Code plugin, installed at **user scope** (every project), independent of agentic-blueprint.
-Two features: an English coach on each prompt, and a spoken English summary of each reply.
+A standalone Claude Code plugin, installed at user scope, independent of agentic-blueprint. This file keeps the
+decisions and facts that still apply; earlier plans (the voice summary, removed 2026-12-28) live in git history.
 
 Evidence tags: **[measured]** run on this Mac · **[read]** official docs (code.claude.com/docs/en/hooks, /plugins,
 /plugins-reference, /skills) · **[UNVERIFIED]** not checked yet.
@@ -9,66 +9,31 @@ Evidence tags: **[measured]** run on this Mac · **[read]** official docs (code.
 ## Decisions (made with the developer)
 - Packaging: a separate plugin, not part of agentic-blueprint, not a skill (skill hooks only run after the skill is
   invoked, per session [read]).
-- Scope: user scope → all projects [read: "User scope: enabled for you in every project on this computer"].
-- Voice language: **English only** (summary always written in English; doubles as listening practice).
-- Voice pipeline from the start: summarizer + Kokoro (reading the first paragraph would not cover the whole reply).
+- Scope: user scope → all projects [read].
 - Coach strictness: real errors AND non-native-sounding phrasing.
-- The correction block is shown only, never spoken; the voice reads the reply summary (changed 2026-12-16).
+- Chat tables are compact; the notebook keeps the full table (adds origin, synonyms, antonym).
+- Each user's native language is asked once and stored in `~/.claude/english-coach-language`.
+- The notebook is a claude.ai artifact with a database, private to its owner, one per user, so it works on a phone
+  and updates live. Its data format is defined once, in `notebook/SCHEMA.md`.
 
-## Feature A — coach (`UserPromptSubmit`, type `command`)
+## Coach (`UserPromptSubmit`, type `command`)
 - Input on stdin includes `prompt` [read][measured].
-- Output `hookSpecificOutput.additionalContext` → injected into the model's context, NOT shown in the transcript [read][measured].
-- Instruction injected: begin the reply with `Corrected:` and the corrected sentences, `English Expression:` tables and `---`, or `✅` if natural.
-- Skip (exit 0, print nothing): `/` or `!` commands, very short prompts,
-  pasted-only messages, mute file `~/.claude/coach-off`, and non-interactive runs (see Guards).
-- A first version was built and pipe-tested, then reverted at the developer's request [measured].
-
-## Feature B — voice (removed 2026-12-28 at the developer's request; kept here as history) (`Stop`, type `command`, `"async": true`)
-- `Stop` fires only for the main agent, every turn end; not on user interrupt [read]. Subagents fire `SubagentStop`
-  instead [read][measured: an Explore subagent logged only SubagentStop].
-- Input includes `last_assistant_message` [read][measured] → no transcript parsing needed.
-- `"async": true` runs the hook in the background (command hooks only) [read]. Default command timeout 600 s [read].
-- Never exit 2 / never `decision: "block"` — on Stop that makes Claude keep working [read].
-- Worker steps:
-  1. Drop the correction block (up to `---`, or a lone `✅`).
-  2. Summarize the rest: `claude -p --model haiku` → "1–3 spoken English sentences, no code, paths or tables".
-     Works with no API key, ~1–2 s [measured].
-  3. Speak with Kokoro; kill any audio still playing from the previous reply first.
-- Fallback when Kokoro/summarizer fails: macOS `say` (English voice) [measured: voices installed].
-
-## Kokoro facts
-- Kokoro has **no Korean** voice (en-US, en-GB, ja, zh, es, fr, hi, it, pt-BR) [read: hexgrad/Kokoro-82M VOICES.md].
-- `kokoro` needs Python 3.10–3.12 (+torch); `kokoro-onnx` 0.6.1 needs 3.10–3.13, no torch [read: PyPI].
-- System python3 is 3.9.6; Homebrew `python3.13` exists [measured] → venv on 3.13 + `kokoro-onnx`.
-- Files from github.com/thewh1teagle/kokoro-onnx releases `model-files-v1.0`: int8 92 MB, fp16 177 MB, full 325 MB,
-  voices 28 MB [measured]. Default: full. All synthesize 9 s of audio in 1.3–2.2 s on this Mac [measured].
-- No Homebrew espeak needed: kokoro-onnx pulls `espeakng-loader` from pip [measured]. Setup (venv + download) ~10 s [measured].
-- Summarizer `claude -p --model haiku` with no tools/settings/MCP/session: ~3.2 s [measured].
-- Keep the venv and model under `${CLAUDE_PLUGIN_DATA}`, not `${CLAUDE_PLUGIN_ROOT}` (ROOT changes on update) [read].
+- Output `hookSpecificOutput.additionalContext` is injected into the model's context, not shown in the
+  transcript [read][measured].
+- The instruction is for coaching only; command hints live in each command's description, which Claude sees anyway.
+- Skip (exit 0, print nothing): `/` or `!` commands, very short prompts, pasted-only messages, the mute file
+  `~/.claude/coach-off`, and headless runs (see Guards).
 
 ## Guards
-- `claude -p` (headless) DOES fire `UserPromptSubmit` and `Stop` [measured].
-- A Stop hook that calls `claude -p` recurses: depth 0→1→2 was logged before a test cap stopped it [measured].
-- Guard 1: act only when `CLAUDE_CODE_ENTRYPOINT == "cli"` (interactive = `cli`, `claude -p` = `sdk-cli`; a child
-  `claude -p` gets `sdk-cli` even when launched from a `cli` shell) [measured]. Not documented → may change.
-- Guard 2 (our own, stable): the worker runs the summarizer with `ENGLISH_COACH_WORKER=1`; both hooks exit at once
-  when it is set.
-- Mute: `~/.claude/coach-off`, `~/.claude/voice-off` (plus `/coach-off`, `/voice-off` skills, optional).
+- `claude -p` (headless) DOES fire `UserPromptSubmit` [measured].
+- Headless runs report `CLAUDE_CODE_ENTRYPOINT` = `sdk-cli`, interactive terminal runs `cli` [measured]; the
+  coach skips any entrypoint starting with `sdk`, so the desktop app and IDE extensions are coached. Not
+  documented, so it may change.
 - Hooks always exit 0 and print nothing except the coach's JSON.
 
-## Open / to measure
-- Behaviour on `/loop` self-wakeup turns (Stop fires each turn → repeated speech?) [UNVERIFIED].
-- The main session's own `Stop` was not captured in the probe (hooks were removed before the turn ended);
-  documented [read], measured only under `claude -p`.
-- Plugin layout: `.claude-plugin/plugin.json` + `hooks/hooks.json`; `${CLAUDE_PLUGIN_ROOT}` usable in hook
-  commands [read].
+## Notebook (`notebook/`)
+- `index.html` (the page), `lib.js` (pure helpers, tested by `tests/test_notebook.js`), `SCHEMA.md` (the data).
+- Commands `save`, `tree` and `present` include `SCHEMA.md`, so the format is written in one place.
 
-## Status (2026-11-23)
-- Step 1 done (02a5066); coach tested interactively. Step 2 done (a5072bc); voice pipe-tested, interactive check pending.
-- Step 3 done: local marketplace `english-coach`, installed at user scope, read live from this folder.
-
-## Steps
-1. `git init`; plugin skeleton; coach hook; test with `claude --plugin-dir ~/WorkingSpace/english-coach`.
-2. Kokoro setup script (venv in plugin data dir); voice worker; test.
-3. Local marketplace + `/plugin install` at user scope.
-4. (Optional) push to GitHub.
+## Tests
+- `bash tests/test_coach.sh` (the hook) and `node tests/test_notebook.js` (the page helpers).

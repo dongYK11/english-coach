@@ -134,10 +134,11 @@ dt{color:var(--soft)}dd{margin:0}
   <div class="bar" id="dbar2" hidden><button type="button" id="dnext">Next card</button></div>
   <button type="button" id="dclose">Close</button>
 </div>
+<script src="lib.js"></script>
 <script>
 {
+const {esc, bold, parse, treeHtml, has, rowsHtml, groupSlides} = NB;
 const $ = id => document.getElementById(id);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
 let talks = [], cur = null, view = 'words', words = [], ty = 'all', db = null, tts = null, deck = [], di = 0, loaded = false;
 
@@ -190,21 +191,6 @@ document.addEventListener('click', e => {
 $('q').addEventListener('input', render);
 
 // ---- Talks: claim trees (an indented outline, two spaces a level, any depth) and slides ----
-const bold = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-const parse = text => {
-  const root = {children: []}, stack = [{d: -1, n: root}];
-  String(text || '').split('\n').forEach(line => {
-    if (!line.trim()) return;
-    const ind = line.match(/^[ \t│├└─]*/)[0].replace(/\t/g, '  ').length;
-    const t = line.trim().replace(/^[│├└─\s]+/, '').replace(/^[-*•]\s+/, '');
-    if (!t) return;
-    const n = {t, children: []}, d = Math.floor(ind / (/[│├└]/.test(line) ? 4 : 2));
-    while (stack.length > 1 && stack[stack.length - 1].d >= d) stack.pop();
-    stack[stack.length - 1].n.children.push(n); stack.push({d, n});
-  });
-  return root.children;
-};
-const treeHtml = ns => ns.length ? `<ul>${ns.map(n => `<li><span>${bold(n.t)}</span>${treeHtml(n.children)}</li>`).join('')}</ul>` : '';
 const talkCard = t => `<article class="card talk" data-talk="${esc(t.id)}" tabindex="0">
   <h2>${esc(t.title || 'Untitled talk')}</h2>
   <div class="meta"><span class="pill ${has(t) ? 'ready' : ''}">${has(t) ? 'Presentation ready' : 'Tree in progress'}</span>${t.updated ? ' · ' + esc(t.updated) : ''}</div>
@@ -221,9 +207,6 @@ const renderTalks = () => {
     ${has(t) && t.presentedOutline && t.presentedOutline !== t.outline ? '<div class="stale">The tree changed after this presentation was written. Say “the tree is ready” to update it.</div>' : ''}
     ${has(t) ? rowsHtml(t.speech, true) : `<ul class="tree">${treeHtml(parse(t.outline)).slice(4, -5)}</ul>`}</div>`;
 };
-const has = t => Array.isArray(t.speech) && t.speech.length > 0;
-const rowsHtml = (rows, head) => `<div class="rows">${head ? '<div class="rh"><div>Tree</div><div>What to say</div></div>' : ''}${rows.map(r =>
-  `<div class="row2" data-d="${Math.max(0, r.depth | 0)}" style="--d:${Math.max(0, r.depth | 0)}"><div class="tp">${esc(r.point)}</div><div class="ts">${bold(r.say)}</div></div>`).join('')}</div>`;
 const openEdit = () => {
   const t = talks.find(x => x.id === cur); if (!t) return;
   $('tdetail').innerHTML = `<div class="detail"><h2>${esc(t.title || 'Untitled talk')}</h2>
@@ -243,12 +226,7 @@ let si = 0;
 let groups = [];
 const present = () => {
   const t = talks.find(x => x.id === cur); if (!t || !has(t)) return;
-  groups = []; let g = null;
-  t.speech.forEach(r => {
-    const d = r.depth | 0;
-    if (d <= 1 || !g) { g = {d, rows: []}; groups.push(g); } // the claim, each main branch and the closing open a slide
-    g.rows.push(r);
-  });
+  groups = groupSlides(t.speech);
   $('slides').innerHTML = groups.map(gr => `<section class="slide"><h2>${esc(gr.rows[0].point)}</h2>${rowsHtml(gr.rows, true)}</section>`).join('');
   si = 0; $('show').classList.add('open'); $('ssay').hidden = !tts; go(0);
 };
